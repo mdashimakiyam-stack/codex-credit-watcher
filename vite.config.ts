@@ -11,6 +11,12 @@ export default defineConfig({
       main: {
         // Shortcut of `build.lib.entry`.
         entry: 'electron/main.ts',
+        onstart({ startup }) {
+          const env = { ...process.env }
+          delete env.ELECTRON_RUN_AS_NODE
+
+          startup(undefined, { env })
+        },
       },
       preload: {
         // Shortcut of `build.rollupOptions.input`.

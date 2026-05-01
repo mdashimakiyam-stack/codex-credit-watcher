@@ -20,3 +20,26 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
   // You can expose other APTs you need here.
   // ...
 });
+electron.contextBridge.exposeInMainWorld("api", {
+  probeUsageFromMain() {
+    return electron.ipcRenderer.invoke("probe-usage-from-main");
+  },
+  probeUsageWithChatGPTSession() {
+    return electron.ipcRenderer.invoke(
+      "probe-usage-with-chatgpt-session"
+    );
+  },
+  probeUsageInsideChatGPTWindow() {
+    return electron.ipcRenderer.invoke(
+      "probe-usage-inside-chatgpt-window"
+    );
+  },
+  openChatGPTLoginWindow() {
+    return electron.ipcRenderer.invoke("open-chatgpt-login-window");
+  },
+  inspectChatGPTCookies() {
+    return electron.ipcRenderer.invoke(
+      "inspect-chatgpt-cookies"
+    );
+  }
+});

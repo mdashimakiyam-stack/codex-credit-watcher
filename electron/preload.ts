@@ -1,4 +1,5 @@
 import { ipcRenderer, contextBridge } from 'electron'
+import type { ApiProbeResult, CookieInspectionResult } from '../src/types'
 
 // --------- Expose some API to the Renderer process ---------
 contextBridge.exposeInMainWorld('ipcRenderer', {
@@ -21,4 +22,28 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
 
   // You can expose other APTs you need here.
   // ...
+})
+
+contextBridge.exposeInMainWorld('api', {
+  probeUsageFromMain(): Promise<ApiProbeResult> {
+    return ipcRenderer.invoke('probe-usage-from-main') as Promise<ApiProbeResult>
+  },
+  probeUsageWithChatGPTSession(): Promise<ApiProbeResult> {
+    return ipcRenderer.invoke(
+      'probe-usage-with-chatgpt-session',
+    ) as Promise<ApiProbeResult>
+  },
+  probeUsageInsideChatGPTWindow(): Promise<ApiProbeResult> {
+    return ipcRenderer.invoke(
+      'probe-usage-inside-chatgpt-window',
+    ) as Promise<ApiProbeResult>
+  },
+  openChatGPTLoginWindow(): Promise<void> {
+    return ipcRenderer.invoke('open-chatgpt-login-window') as Promise<void>
+  },
+  inspectChatGPTCookies(): Promise<CookieInspectionResult> {
+    return ipcRenderer.invoke(
+      'inspect-chatgpt-cookies',
+    ) as Promise<CookieInspectionResult>
+  },
 })
