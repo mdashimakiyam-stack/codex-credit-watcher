@@ -120,6 +120,114 @@ function ProbeResultPanel({
               <pre>{result.bodyPreview || '(empty)'}</pre>
             </dd>
           </div>
+          {result.chatGPTWindowDiagnostics ? (
+            <div className="probe-diagnostics-row">
+              <dt>ChatGPT window diagnostics</dt>
+              <dd>
+                <dl className="window-diagnostics">
+                  <div>
+                    <dt>location.href</dt>
+                    <dd>{result.chatGPTWindowDiagnostics.href}</dd>
+                  </div>
+                  <div>
+                    <dt>document.location.origin</dt>
+                    <dd>{result.chatGPTWindowDiagnostics.origin}</dd>
+                  </div>
+                  <div>
+                    <dt>navigator.userAgent</dt>
+                    <dd>{result.chatGPTWindowDiagnostics.userAgent}</dd>
+                  </div>
+                  <div>
+                    <dt>authorization candidate exists</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics.hasAuthorizationCandidate
+                        ? 'yes'
+                        : 'no'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>authorization candidate locations</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics
+                        .authorizationCandidateLocations.length > 0
+                        ? result.chatGPTWindowDiagnostics.authorizationCandidateLocations.join(
+                            ', ',
+                          )
+                        : 'none'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Bearer value candidate exists</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics
+                        .hasAuthorizationBearerValueCandidate
+                        ? 'yes'
+                        : 'no'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Bearer value candidate locations</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics
+                        .authorizationBearerValueCandidateLocations.length > 0
+                        ? result.chatGPTWindowDiagnostics.authorizationBearerValueCandidateLocations.join(
+                            ', ',
+                          )
+                        : 'none'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>oai-device-id candidate exists</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics.hasOaiDeviceIdCandidate
+                        ? 'yes'
+                        : 'no'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>oai-device-id candidate locations</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics
+                        .oaiDeviceIdCandidateLocations.length > 0
+                        ? result.chatGPTWindowDiagnostics.oaiDeviceIdCandidateLocations.join(
+                            ', ',
+                          )
+                        : 'none'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>document.cookie names</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics.cookieNames.length > 0
+                        ? result.chatGPTWindowDiagnostics.cookieNames.join(', ')
+                        : 'none'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>localStorage keys</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics.localStorageKeys.length > 0
+                        ? result.chatGPTWindowDiagnostics.localStorageKeys.join(
+                            ', ',
+                          )
+                        : 'none'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>sessionStorage keys</dt>
+                    <dd>
+                      {result.chatGPTWindowDiagnostics.sessionStorageKeys.length >
+                      0
+                        ? result.chatGPTWindowDiagnostics.sessionStorageKeys.join(
+                            ', ',
+                          )
+                        : 'none'}
+                    </dd>
+                  </div>
+                </dl>
+              </dd>
+            </div>
+          ) : null}
         </dl>
       ) : (
         <p className="probe-empty">No probe has been run yet.</p>

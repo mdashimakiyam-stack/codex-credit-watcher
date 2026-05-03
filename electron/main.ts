@@ -183,6 +183,107 @@ async function probeUsageInsideChatGPTWindow(): Promise<ApiProbeResult> {
     const result = (await loginWin.webContents.executeJavaScript(`
       (async () => {
         const checkedAt = new Date().toISOString()
+        const getStorageKeys = (storage) => {
+          try {
+            return Array.from({ length: storage.length }, (_, index) =>
+              storage.key(index)
+            ).filter(Boolean)
+          } catch {
+            return []
+          }
+        }
+        const getStorageEntries = (storage) =>
+          getStorageKeys(storage).map((key) => {
+            try {
+              return { key, value: storage.getItem(key) ?? "" }
+            } catch {
+              return { key, value: "" }
+            }
+          })
+        const cookieNames = document.cookie
+          ? document.cookie
+              .split(";")
+              .map((cookie) => cookie.trim().split("=")[0])
+              .filter(Boolean)
+          : []
+        const cookieEntries = document.cookie
+          ? document.cookie
+              .split(";")
+              .map((cookie) => {
+                const trimmedCookie = cookie.trim()
+                const separatorIndex = trimmedCookie.indexOf("=")
+                return {
+                  key:
+                    separatorIndex >= 0
+                      ? trimmedCookie.slice(0, separatorIndex)
+                      : trimmedCookie,
+                  value:
+                    separatorIndex >= 0
+                      ? trimmedCookie.slice(separatorIndex + 1)
+                      : ""
+                }
+              })
+              .filter((entry) => entry.key)
+          : []
+        const localStorageEntries = getStorageEntries(window.localStorage)
+        const sessionStorageEntries = getStorageEntries(window.sessionStorage)
+        const localStorageKeys = localStorageEntries.map((entry) => entry.key)
+        const sessionStorageKeys = sessionStorageEntries.map((entry) => entry.key)
+        const hasAuthShape = (name) =>
+          /(^|[-_.])(auth|authorization|access|bearer|token|session)([-_.]|$)/i.test(name)
+        const hasBearerValueShape = (value) => /(^|\\s)Bearer\\s+\\S+/i.test(value)
+        const hasDeviceShape = (name) => /(^|[-_.])(oai-device-id|device)([-_.]|$)/i.test(name)
+        const hasOaiDeviceIdName = (name) => /^oai-device-id$/i.test(name)
+        const authorizationCandidateLocations = [
+          ...cookieNames
+            .filter(hasAuthShape)
+            .map((name) => "cookie:" + name),
+          ...localStorageKeys
+            .filter(hasAuthShape)
+            .map((name) => "localStorage:" + name),
+          ...sessionStorageKeys
+            .filter(hasAuthShape)
+            .map((name) => "sessionStorage:" + name)
+        ]
+        const authorizationBearerValueCandidateLocations = [
+          ...cookieEntries
+            .filter((entry) => hasBearerValueShape(entry.value))
+            .map((entry) => "cookie:" + entry.key),
+          ...localStorageEntries
+            .filter((entry) => hasBearerValueShape(entry.value))
+            .map((entry) => "localStorage:" + entry.key),
+          ...sessionStorageEntries
+            .filter((entry) => hasBearerValueShape(entry.value))
+            .map((entry) => "sessionStorage:" + entry.key)
+        ]
+        const oaiDeviceIdCandidateLocations = [
+          ...cookieNames
+            .filter((name) => hasOaiDeviceIdName(name) || hasDeviceShape(name))
+            .map((name) => "cookie:" + name),
+          ...localStorageKeys
+            .filter((name) => hasOaiDeviceIdName(name) || hasDeviceShape(name))
+            .map((name) => "localStorage:" + name),
+          ...sessionStorageKeys
+            .filter((name) => hasOaiDeviceIdName(name) || hasDeviceShape(name))
+            .map((name) => "sessionStorage:" + name)
+        ]
+        const chatGPTWindowDiagnostics = {
+          href: location.href,
+          origin: document.location.origin,
+          userAgent: navigator.userAgent,
+          cookieNames,
+          localStorageKeys,
+          sessionStorageKeys,
+          hasAuthorizationCandidate:
+            authorizationCandidateLocations.length > 0 ||
+            authorizationBearerValueCandidateLocations.length > 0,
+          authorizationCandidateLocations,
+          hasAuthorizationBearerValueCandidate:
+            authorizationBearerValueCandidateLocations.length > 0,
+          authorizationBearerValueCandidateLocations,
+          hasOaiDeviceIdCandidate: oaiDeviceIdCandidateLocations.length > 0,
+          oaiDeviceIdCandidateLocations
+        }
 
         try {
           const response = await fetch("/backend-api/wham/usage", {
@@ -196,7 +297,8 @@ async function probeUsageInsideChatGPTWindow(): Promise<ApiProbeResult> {
             statusText: response.statusText,
             bodyPreview: body.slice(0, ${BODY_PREVIEW_LIMIT}),
             errorMessage: null,
-            checkedAt
+            checkedAt,
+            chatGPTWindowDiagnostics
           }
         } catch (error) {
           return {
@@ -205,7 +307,8 @@ async function probeUsageInsideChatGPTWindow(): Promise<ApiProbeResult> {
             statusText: null,
             bodyPreview: "",
             errorMessage: error instanceof Error ? error.message : String(error),
-            checkedAt
+            checkedAt,
+            chatGPTWindowDiagnostics
           }
         }
       })()

@@ -276,6 +276,33 @@
   white-space: pre-wrap;
 }
 
+.probe-diagnostics-row {
+  border-top: 1px solid rgba(26, 36, 33, 0.1);
+  padding-top: 12px;
+}
+
+.window-diagnostics {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.window-diagnostics div {
+  display: grid;
+  gap: 3px;
+}
+
+.window-diagnostics dt {
+  color: #58716a;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.window-diagnostics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .cookie-inspection-card {
   margin-top: 18px;
   border: 1px solid rgba(26, 36, 33, 0.12);

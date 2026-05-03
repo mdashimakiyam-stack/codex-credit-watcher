@@ -6,6 +6,22 @@ export type ApiProbeResult = {
   errorMessage: string | null
   checkedAt: string
   sentCookieNames?: string[]
+  chatGPTWindowDiagnostics?: ChatGPTWindowDiagnostics
+}
+
+export type ChatGPTWindowDiagnostics = {
+  href: string
+  origin: string
+  userAgent: string
+  cookieNames: string[]
+  localStorageKeys: string[]
+  sessionStorageKeys: string[]
+  hasAuthorizationCandidate: boolean
+  authorizationCandidateLocations: string[]
+  hasAuthorizationBearerValueCandidate: boolean
+  authorizationBearerValueCandidateLocations: string[]
+  hasOaiDeviceIdCandidate: boolean
+  oaiDeviceIdCandidateLocations: string[]
 }
 
 export type CookieSummary = {
