@@ -27,3 +27,5 @@ dist-electron/
 dist/
 out/
 release/
+
+node_modules/
